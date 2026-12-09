@@ -1,22 +1,678 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Decora tu Navidad</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f8f4eb;color:#143f35;font-family:system-ui,sans-serif}main{max-width:960px;margin:auto;padding:24px 18px 40px}header{text-align:center;margin-bottom:18px}.eyebrow{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;font-weight:800}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.05;margin:10px 0}p{line-height:1.5;margin:8px 0}section{background:white;border-radius:22px;padding:clamp(15px,3vw,30px);box-shadow:0 12px 42px #17382a12;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:center}.stage{background:radial-gradient(circle,#fbf7ef,#e8e1d1);border-radius:18px;display:grid;place-items:center;padding:8px;min-width:0}canvas{width:100%;max-width:512px;aspect-ratio:1;display:block;touch-action:none;cursor:crosshair}h2{font-size:1.15rem;margin:0 0 12px}fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:700;margin-bottom:9px}button,input{font:inherit}button{cursor:pointer;border:1px solid #cbd6cf;border-radius:10px;padding:10px 13px;background:#fff;color:#143f35;font-weight:650;min-height:44px}button:focus-visible,input:focus-visible{outline:3px solid #ba842d;outline-offset:3px}button[aria-pressed=true]{background:#143f35;color:#fff}.palette{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.swatch{width:40px;min-height:40px;height:40px;border-radius:50%;padding:0;border:2px solid #d0d6ce}.swatch.active{outline:2px solid #143f35;outline-offset:3px}input[type=color]{width:45px;height:40px;border:0;background:transparent;padding:2px}input[type=range]{width:100%;accent-color:#143f35}.tools{display:flex;flex-wrap:wrap;gap:7px}.send{width:100%;background:#143f35;color:white;border:0;font-size:1.03rem;margin-top:8px}.send:disabled{opacity:.6;cursor:default}.status{min-height:44px;font-size:.91rem}small{display:block;color:#55665c;margin-top:10px}@media(max-width:650px){main{padding:18px 12px 30px}section{grid-template-columns:1fr;gap:16px}.stage canvas{max-width:340px}header{margin-bottom:12px}}
-</style></head><body><main><header><div class="eyebrow">Navidad entre todos</div><h1>Una bola, mil formas de crear.</h1><p>Decora tu bola y envíala para que pueda aparecer en nuestro árbol.</p></header><section><div class="stage"><canvas id="canvas" width="512" height="512" aria-label="Lienzo para decorar una bola de Navidad"></canvas></div><div><h2>Hazla tuya</h2><fieldset><legend>Color</legend><div class="palette" id="palette"></div><small>El último selector permite elegir cualquier color.</small></fieldset><fieldset><legend>Grosor del pincel: <span id="widthLabel">18</span></legend><input id="width" type="range" min="3" max="65" value="18"></fieldset><fieldset><legend>Herramientas</legend><div class="tools"><button id="brush" aria-pressed="true">Pincel</button><button id="eraser" aria-pressed="false">Borrador</button><button id="fill">Rellenar fondo</button><button id="undo">Deshacer</button><button id="clear">Reiniciar</button></div></fieldset><button class="send" id="send">Enviar mi bola</button><p class="status" id="status" role="status" aria-live="polite"></p><small>Tu diseño se publicará únicamente después de ser aprobado.</small></div></section></main><script type="module">
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crea tu decoración | Navidad iCo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#c80513;
+  --red-dark:#99000b;
+  --cream:#f7e8c7;
+  --cream-2:#fff4df;
+  --green:#075c2f;
+  --green-dark:#043f20;
+  --gold:#f1c55e;
+  --shadow:0 18px 40px rgba(0,0,0,.18);
+  --radius:28px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh;
+  font-family:"Open Sans",sans-serif;
+  font-optical-sizing:auto;
+  font-weight:400;
+  font-style:normal;
+  font-variation-settings:"wdth" 100;
+  color:var(--cream-2);
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255,255,255,.15), transparent 24%),
+    radial-gradient(circle at 82% 18%, rgba(255,255,255,.12), transparent 20%),
+    linear-gradient(180deg, #d70815 0%, #bf0210 52%, #99000b 100%);
+  overflow-x:hidden;
+}
+body::before,body::after{
+  content:"";position:fixed;inset:auto auto 0 0;pointer-events:none;opacity:.18;filter:blur(1px)
+}
+body::before{
+  width:440px;height:440px;left:-80px;top:-80px;border-radius:50%;
+  background:radial-gradient(circle, rgba(255,255,255,.35), transparent 68%);
+}
+body::after{
+  width:540px;height:540px;right:-160px;bottom:-160px;border-radius:50%;
+  background:radial-gradient(circle, rgba(255,255,255,.20), transparent 62%);
+}
+.main{max-width:1320px;margin:0 auto;padding:24px 20px 38px;position:relative}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:16px}
+.brand img{width:92px;height:auto;display:block}
+.brand-copy{display:flex;flex-direction:column;gap:4px}
+.eyebrow{font-size:.84rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#ffe39a}
+.brand-copy strong{font-size:1rem;font-weight:700}
+.helper{font-size:.95rem;opacity:.92}
+.shell{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(350px,.98fr);gap:26px;align-items:start}
+.left-col,.right-col{display:flex;flex-direction:column;gap:22px}
+.hero{padding:18px 8px 0}
+.hero h1{margin:0;font-family:inherit;font-weight:700;font-size:clamp(2.35rem,5.6vw,5.4rem);line-height:.95;color:var(--cream-2)}
+.hero p{max-width:760px;margin:16px 0 0;font-size:clamp(1rem,1.55vw,1.28rem);line-height:1.5;color:#fff3d7}
+.card{background:#fff;color:var(--red-dark);border:1px solid #fff;border-radius:var(--radius);box-shadow:var(--shadow)}
+.stage-card{padding:22px}
+.stage-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.stage-head h2,.tools-head h2{margin:0;font-size:1.28rem;color:var(--red-dark)}
+.stage-head p,.tools-head p{margin:6px 0 0;color:var(--red-dark);font-size:.97rem;line-height:1.45}
+.stage{
+  background:radial-gradient(circle at 50% 35%, #fffdf6, #f7e7c2 72%, #e4d5ab 100%);
+  border-radius:22px;padding:12px;display:grid;place-items:center;min-width:0;
+  border:1px solid rgba(2,70,33,.08)
+}
+canvas{width:100%;max-width:620px;aspect-ratio:1;display:block;touch-action:none;cursor:crosshair}
+.legend-note{display:flex;justify-content:space-between;align-items:center;gap:18px;color:var(--red-dark);font-size:.92rem;margin-top:14px;flex-wrap:wrap}
+.legend-note span{display:inline-flex;align-items:center;gap:8px}
+.legend-dot{width:12px;height:12px;border-radius:50%;background:#22b455;display:inline-block;box-shadow:0 0 0 3px rgba(34,180,85,.22)}
+.tools-card{padding:22px}
+.group{padding:18px;border-radius:22px;background:#fff7ed;border:1px solid #f2dfd4}
+.group + .group{margin-top:16px}
+.group h3{margin:0 0 12px;font-size:1rem;color:var(--red-dark)}
+.group small{display:block;color:var(--red-dark);opacity:.95;margin-top:8px;line-height:1.45}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button,input{font:inherit}
+button{cursor:pointer;border:1px solid #eac9c6;border-radius:16px;padding:11px 14px;background:#fff;color:var(--red-dark);font-weight:750;min-height:46px;transition:transform .15s ease, box-shadow .15s ease, background .15s ease}
+button:hover{transform:translateY(-1px)}
+button:focus-visible,input:focus-visible{outline:3px solid #a70014;outline-offset:3px}
+button[aria-pressed=true],button.is-active{background:var(--red-dark);color:#fff;border-color:var(--red-dark);box-shadow:0 6px 14px rgba(153,0,11,.18)}
+button.ghost{background:#fff;color:var(--red-dark);border-color:#eac9c6}
+button.soft{background:#f7e8c7;color:var(--red-dark);border-color:#e8d09d}
+button.warn{background:#fff1f1;color:#9b0f20;border-color:#ffc5cb}
+.palette{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.swatch{width:42px;height:42px;border-radius:50%;padding:0;border:3px solid rgba(255,255,255,.8);box-shadow:0 3px 10px rgba(0,0,0,.15)}
+.swatch.active{outline:3px solid var(--red-dark);outline-offset:3px}
+input[type=color]{width:48px;height:42px;border:0;background:transparent;padding:0}
+.range-label{display:flex;justify-content:space-between;align-items:center;color:var(--red-dark);font-weight:650;margin-bottom:8px}
+input[type=range]{width:100%;accent-color:var(--red-dark)}
+.grid-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sticker-btn{display:flex;align-items:center;justify-content:center;gap:8px;font-size:.96rem;padding:12px 10px;background:#fff;color:var(--red-dark)}
+.sticker-icon{font-size:1.15rem;line-height:1}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.send{width:100%;margin-top:16px;background:#0b5b2f;color:#fff;border-color:#0b5b2f;font-size:1.07rem;padding:15px 16px}
+.send:disabled{opacity:.65;cursor:default;transform:none}
+.status{min-height:44px;margin:14px 0 0;color:var(--red-dark);font-size:.96rem;line-height:1.45}
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.tip{padding:12px;border-radius:18px;background:#fff7ed;border:1px solid #f2dfd4;color:var(--red-dark);font-size:.92rem;line-height:1.35}
+.footer-note{margin-top:16px;color:var(--red-dark);font-size:.9rem;line-height:1.4}
+@media(max-width:980px){
+  .shell{grid-template-columns:1fr}
+  .hero{padding-top:8px}
+}
+@media(max-width:720px){
+  .main{padding:18px 14px 28px}
+  .topbar{flex-direction:column;align-items:flex-start}
+  .brand img{width:82px}
+  .stage-card,.tools-card{padding:16px}
+  .grid-two,.actions,.tips{grid-template-columns:1fr}
+  .stage-head{flex-direction:column}
+  canvas{max-width:420px}
+}
+</style>
+</head>
+<body>
+<main class="main">
+  <header class="topbar">
+    <div class="brand">
+      <img src="ico-logo.webp" alt="Logo iCo Medios">
+      <div class="brand-copy">
+        <div class="eyebrow">Navidad 2026</div>
+        <strong>iCo Medios</strong>
+        <span class="helper">Crea tu decoración y envíala para verla en nuestro árbol.</span>
+      </div>
+    </div>
+    <div class="helper">Tu diseño aparecerá solo después de ser aprobado.</div>
+  </header>
+
+  <div class="shell">
+    <div class="left-col">
+      <section class="hero">
+        <div class="eyebrow">Creamos momentos que conectan</div>
+        <h1>Creamos el árbol<br>entre todos.</h1>
+        <p>Pinta, agrega stickers navideños y juega con diferentes pinceles y texturas. Cuando termines, envía tu decoración para que el equipo de iCo la apruebe y pueda aparecer en la pantalla DOOH.</p>
+      </section>
+
+      <section class="card stage-card">
+        <div class="stage-head">
+          <div>
+            <h2>Tu decoración de Navidad</h2>
+            <p>Todo lo que dibujes quedará dentro de la esfera. Puedes combinar color, textura y stickers.</p>
+          </div>
+          <button id="clear" class="ghost" type="button">Reiniciar diseño</button>
+        </div>
+        <div class="stage">
+          <canvas id="canvas" width="512" height="512" aria-label="Lienzo para crear una decoración de Navidad"></canvas>
+        </div>
+        <div class="legend-note">
+          <span><i class="legend-dot"></i> Usa el pincel para empezar y toca la decoración para poner stickers.</span>
+          <span>No se permite texto personalizado.</span>
+        </div>
+      </section>
+    </div>
+
+    <aside class="right-col">
+      <section class="card tools-card">
+        <div class="tools-head">
+          <h2>Herramientas de decoración</h2>
+          <p>Escoge colores, cambia el estilo del pincel y suma detalles navideños.</p>
+        </div>
+
+        <div class="group">
+          <h3>Colores</h3>
+          <div class="palette" id="palette"></div>
+          <small>El último selector te permite usar cualquier color adicional.</small>
+        </div>
+
+        <div class="group">
+          <h3>Pinceles</h3>
+          <div class="row" id="brushKinds"></div>
+          <div style="margin-top:14px">
+            <div class="range-label"><span>Grosor</span><strong id="widthLabel">18</strong></div>
+            <input id="width" type="range" min="4" max="64" value="18">
+          </div>
+          <div class="row" style="margin-top:14px">
+            <button id="brush" type="button" aria-pressed="true">Pincel</button>
+            <button id="eraser" type="button" aria-pressed="false">Borrador</button>
+            <button id="fill" type="button" class="soft">Rellenar</button>
+            <button id="undo" type="button" class="ghost">Deshacer</button>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>Texturas rápidas</h3>
+          <div class="grid-two" id="textureButtons"></div>
+          <small>Las texturas se aplican dentro de la decoración usando el color que tengas seleccionado.</small>
+        </div>
+
+        <div class="group">
+          <h3>Stickers navideños</h3>
+          <div class="grid-two" id="stickers"></div>
+          <small>Elige un sticker y luego toca la decoración donde quieras ubicarlo.</small>
+        </div>
+
+        <div class="actions">
+          <button id="cancelSticker" type="button" class="warn">Quitar sticker activo</button>
+          <button id="clearDecor" type="button" class="ghost">Limpiar decoraciones</button>
+        </div>
+
+        <button class="send" id="send" type="button">Enviar mi decoración</button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+
+        <div class="tips">
+          <div class="tip">Combina un color base y después agrega brillo o confeti.</div>
+          <div class="tip">Los stickers funcionan mejor cuando usas un grosor medio o bajo.</div>
+          <div class="tip">Si te equivocas, usa deshacer o reinicia tu diseño.</div>
+        </div>
+        <div class="footer-note">Al enviar tu diseño aceptas que sea revisado antes de publicarse en el árbol.</div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<script type="module">
 import { app, db } from './firebase-config.js';
 import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import { collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
-const auth=getAuth(app);
 
-const c=document.querySelector('#canvas'),ctx=c.getContext('2d'),$=s=>document.querySelector(s);const colors=['#bd283f','#e69a34','#e9ca62','#28785e','#143f35','#2961b2','#8554a2','#ec91ab','#20252a','#ffffff'];let color=colors[0],mode='brush',base='#ffffff',history=[],drawing=false,last=null,dirty=false;
-function circle(){ctx.beginPath();ctx.arc(256,280,215,0,Math.PI*2)}
-function reset(){ctx.clearRect(0,0,512,512);ctx.fillStyle='#b99651';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(229,40,54,34,8);else ctx.rect(229,40,54,34);ctx.fill();ctx.strokeStyle='#b99651';ctx.lineWidth=6;ctx.beginPath();ctx.arc(256,39,12,Math.PI,0);ctx.stroke();circle();ctx.fillStyle='#ffffff';ctx.fill();base='#ffffff';}
-function snapshot(){history.push({image:ctx.getImageData(0,0,512,512),base,dirty});if(history.length>20)history.shift()}
-function setMode(v){mode=v;$('#brush').setAttribute('aria-pressed',String(v==='brush'));$('#eraser').setAttribute('aria-pressed',String(v==='eraser'))}
-function selectColor(v,el){color=v;document.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('active',x===el));setMode('brush')}
-colors.forEach((v,i)=>{const b=document.createElement('button');b.className='swatch'+(!i?' active':'');b.style.background=v;b.title=v;b.setAttribute('aria-label','Color '+v);b.onclick=()=>selectColor(v,b);$('#palette').append(b)});const custom=document.createElement('input');custom.type='color';custom.value=color;custom.setAttribute('aria-label','Color personalizado');custom.oninput=()=>selectColor(custom.value,null);$('#palette').append(custom);
-function point(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*512/r.width,y:(e.clientY-r.top)*512/r.height}}
-function line(a,b){ctx.save();circle();ctx.clip();ctx.strokeStyle=mode==='eraser'?base:color;ctx.lineWidth=Number($('#width').value);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x+.01,b.y+.01);ctx.stroke();ctx.restore()}
-c.addEventListener('pointerdown',e=>{if(drawing||e.button!==0)return;e.preventDefault();const p=point(e);if(Math.hypot(p.x-256,p.y-280)>215)return;snapshot();drawing=true;dirty=true;last=p;c.setPointerCapture(e.pointerId);line(last,last)});c.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);line(last,p);last=p});['pointerup','pointercancel','lostpointercapture'].forEach(e=>c.addEventListener(e,()=>{drawing=false;last=null}));
-$('#width').oninput=e=>$('#widthLabel').textContent=e.target.value;$('#brush').onclick=()=>setMode('brush');$('#eraser').onclick=()=>setMode('eraser');$('#undo').onclick=()=>{const h=history.pop();if(h){ctx.putImageData(h.image,0,0);base=h.base;dirty=h.dirty}};$('#clear').onclick=()=>{snapshot();reset();dirty=false};$('#fill').onclick=()=>{snapshot();circle();ctx.fillStyle=color;ctx.fill();base=color;dirty=true};
-function exportImage(){for(const size of [512,384,256,192]){const t=document.createElement('canvas');t.width=t.height=size;t.getContext('2d').drawImage(c,0,0,size,size);const data=t.toDataURL('image/png');if(data.length<=400000)return data}throw Error('El dibujo es demasiado pesado. Simplifícalo e intenta otra vez.')}
-$('#send').onclick=async()=>{const s=$('#status');if(!dirty){s.textContent='Decora tu bola antes de enviarla.';return}$('#send').disabled=true;s.textContent='Enviando…';try{const image=exportImage();await auth.authStateReady();if(!auth.currentUser)await signInAnonymously(auth);await addDoc(collection(db,'bolas'),{image,status:'pending',createdAt:serverTimestamp(),approvedAt:null});s.textContent='¡Diseño recibido! Está pendiente de aprobación.';reset();history=[];dirty=false;}catch(e){console.error(e);s.textContent='No pudimos enviarla. Revisa tu conexión e intenta de nuevo. ('+(e.code||e.message)+')'}finally{$('#send').disabled=false}};reset();
-</script></body></html>
+const auth = getAuth(app);
+const c = document.querySelector('#canvas');
+const ctx = c.getContext('2d');
+const $ = (s)=>document.querySelector(s);
+const paletteEl = $('#palette');
+const brushKindsEl = $('#brushKinds');
+const texturesEl = $('#textureButtons');
+const stickersEl = $('#stickers');
+
+const colors = ['#d3171e','#f25c2c','#f0c14b','#0f8b46','#075c2f','#0f4569','#3a5fd9','#92278f','#ffffff','#1f1f1f'];
+const brushKinds = [
+  {id:'classic', label:'Clásico'},
+  {id:'dotted', label:'Punteado'},
+  {id:'confetti', label:'Confeti'},
+  {id:'sparkle', label:'Brillo'}
+];
+const textureKinds = [
+  {id:'stripes', label:'Rayas'},
+  {id:'dots', label:'Puntos'},
+  {id:'snow', label:'Nieve'},
+  {id:'garland', label:'Guirnalda'}
+];
+const stickerKinds = [
+  {id:'star', icon:'⭐', label:'Estrella'},
+  {id:'snowflake', icon:'❄️', label:'Copo'},
+  {id:'bell', icon:'🔔', label:'Campana'},
+  {id:'candy', icon:'🍬', label:'Caramelo'},
+  {id:'holly', icon:'🍃', label:'Acebo'},
+  {id:'bow', icon:'🎀', label:'Moño'},
+  {id:'gift', icon:'🎁', label:'Regalo'},
+  {id:'tree', icon:'🎄', label:'Árbol'}
+];
+
+let color = colors[0];
+let mode = 'brush';
+let brushKind = 'classic';
+let base = '#fff9ef';
+let history = [];
+let drawing = false;
+let last = null;
+let dirty = false;
+let activeSticker = null;
+
+function ornamentPath(){
+  ctx.beginPath();
+  ctx.arc(256, 282, 214, 0, Math.PI * 2);
+}
+
+function drawFrame(){
+  ctx.clearRect(0,0,512,512);
+  // hook
+  ctx.fillStyle = '#d9b56e';
+  roundRect(228,38,56,32,10); ctx.fill();
+  ctx.strokeStyle = '#d9b56e';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(256, 37, 12, Math.PI, 0);
+  ctx.stroke();
+  // ornament base
+  ornamentPath();
+  const g = ctx.createRadialGradient(196,185,22,256,282,260);
+  g.addColorStop(0, '#fffdfa');
+  g.addColorStop(.63, base);
+  g.addColorStop(1, shadeColor(base, -10));
+  ctx.fillStyle = g;
+  ctx.fill();
+  // highlight
+  ctx.save();
+  ornamentPath();
+  ctx.clip();
+  ctx.fillStyle = 'rgba(255,255,255,.40)';
+  ctx.beginPath();
+  ctx.ellipse(182, 190, 75, 118, .25, 0, Math.PI*2);
+  ctx.fill();
+  ctx.restore();
+  // border
+  ornamentPath();
+  ctx.strokeStyle = 'rgba(7,92,47,.20)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+function roundRect(x,y,w,h,r){
+  if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); return; }
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+function shadeColor(hex, amt){
+  const num = parseInt(hex.slice(1),16);
+  let r = Math.max(0, Math.min(255, (num>>16)+amt));
+  let g = Math.max(0, Math.min(255, ((num>>8)&0x00FF)+amt));
+  let b = Math.max(0, Math.min(255, (num&0x0000FF)+amt));
+  return `rgb(${r},${g},${b})`;
+}
+
+function reset(){
+  base = '#fff9ef';
+  drawFrame();
+}
+
+function snapshot(){
+  history.push({ image: ctx.getImageData(0,0,512,512), base, dirty, activeSticker, brushKind });
+  if(history.length > 28) history.shift();
+}
+
+function setMode(v){
+  mode = v;
+  $('#brush').setAttribute('aria-pressed', String(v === 'brush'));
+  $('#eraser').setAttribute('aria-pressed', String(v === 'eraser'));
+  if(v !== 'sticker') activeSticker = null;
+  document.querySelectorAll('.sticker-btn').forEach(btn => btn.classList.toggle('is-active', btn.dataset.id === activeSticker));
+}
+
+function selectColor(v, el){
+  color = v;
+  document.querySelectorAll('.swatch').forEach(x => x.classList.toggle('active', x === el));
+  setMode('brush');
+}
+
+colors.forEach((v,i)=>{
+  const b = document.createElement('button');
+  b.className = 'swatch' + (!i ? ' active' : '');
+  b.style.background = v;
+  b.title = v;
+  b.type = 'button';
+  b.setAttribute('aria-label', 'Color ' + v);
+  b.onclick = () => selectColor(v, b);
+  paletteEl.append(b);
+});
+const custom = document.createElement('input');
+custom.type = 'color'; custom.value = color; custom.setAttribute('aria-label','Color personalizado');
+custom.oninput = ()=> selectColor(custom.value, null);
+paletteEl.append(custom);
+
+brushKinds.forEach((item, i)=>{
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = item.label;
+  b.dataset.id = item.id;
+  b.setAttribute('aria-pressed', String(i === 0));
+  b.onclick = ()=>{
+    brushKind = item.id;
+    document.querySelectorAll('#brushKinds button').forEach(btn => btn.setAttribute('aria-pressed', String(btn === b)));
+    setMode('brush');
+  };
+  brushKindsEl.append(b);
+});
+
+textureKinds.forEach(item=>{
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = item.label; b.className = 'soft';
+  b.onclick = ()=> applyTexture(item.id);
+  texturesEl.append(b);
+});
+
+stickerKinds.forEach(item=>{
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'sticker-btn';
+  b.dataset.id = item.id;
+  b.innerHTML = `<span class="sticker-icon">${item.icon}</span><span>${item.label}</span>`;
+  b.onclick = ()=>{
+    activeSticker = item.id;
+    mode = 'sticker';
+    document.querySelectorAll('.sticker-btn').forEach(btn => btn.classList.toggle('is-active', btn === b));
+    $('#brush').setAttribute('aria-pressed','false');
+    $('#eraser').setAttribute('aria-pressed','false');
+  };
+  stickersEl.append(b);
+});
+
+function point(e){
+  const r = c.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*512/r.width, y:(e.clientY-r.top)*512/r.height};
+}
+function insideBall(p){ return Math.hypot(p.x-256,p.y-282) <= 214; }
+function brushSize(){ return Number($('#width').value); }
+
+function withClip(fn){
+  ctx.save(); ornamentPath(); ctx.clip(); fn(); ctx.restore();
+}
+
+function drawClassic(a,b,erase=false){
+  withClip(()=>{
+    ctx.strokeStyle = erase ? base : color;
+    ctx.lineWidth = brushSize();
+    ctx.lineCap='round'; ctx.lineJoin='round';
+    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x + .01, b.y + .01); ctx.stroke();
+  });
+}
+
+function interpolate(a,b,step,cb){
+  const dx=b.x-a.x, dy=b.y-a.y, dist=Math.hypot(dx,dy); const count=Math.max(1, Math.ceil(dist/step));
+  for(let i=0;i<=count;i++){ const t=i/count; cb(a.x+dx*t,a.y+dy*t,t); }
+}
+
+function drawDotted(a,b,erase=false){
+  const size=brushSize();
+  withClip(()=>{
+    ctx.fillStyle = erase ? base : color;
+    interpolate(a,b,Math.max(5,size*.38),(x,y)=>{ ctx.beginPath(); ctx.arc(x,y,Math.max(2,size*.28),0,Math.PI*2); ctx.fill(); });
+  });
+}
+
+function drawConfetti(a,b,erase=false){
+  const size=brushSize();
+  const palette=[color, shadeColor(color,-18), '#fff4df', '#f1c55e', '#0f8b46'];
+  withClip(()=>{
+    interpolate(a,b,Math.max(8,size*.45),(x,y)=>{
+      for(let i=0;i<3;i++){
+        const ox=(Math.random()-.5)*size*1.2, oy=(Math.random()-.5)*size*1.2;
+        const s=Math.max(3,size*.16) + Math.random()*Math.max(3,size*.12);
+        ctx.save();
+        ctx.translate(x+ox,y+oy); ctx.rotate(Math.random()*Math.PI);
+        ctx.fillStyle = erase ? base : palette[Math.floor(Math.random()*palette.length)];
+        if(Math.random()>.45){ ctx.fillRect(-s/2,-s/2,s,s); }
+        else { ctx.beginPath(); ctx.arc(0,0,s*.55,0,Math.PI*2); ctx.fill(); }
+        ctx.restore();
+      }
+    });
+  });
+}
+
+function sparkleAt(x,y,size,col){
+  ctx.save(); ctx.translate(x,y); ctx.strokeStyle=col; ctx.lineWidth=Math.max(1.8,size*.06); ctx.lineCap='round';
+  [[0,size],[size,0],[size*.7,size*.7],[size*.7,-size*.7]].forEach(([dx,dy],i)=>{
+    const mul = i < 2 ? 1 : .72;
+    ctx.beginPath(); ctx.moveTo(-dx*mul,-dy*mul); ctx.lineTo(dx*mul,dy*mul); ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function drawSparkle(a,b,erase=false){
+  const size=brushSize();
+  withClip(()=>{
+    interpolate(a,b,Math.max(10,size*.55),(x,y)=>{
+      if(erase){
+        ctx.fillStyle = base; ctx.beginPath(); ctx.arc(x,y,size*.35,0,Math.PI*2); ctx.fill();
+      }else{
+        sparkleAt(x,y,Math.max(6,size*.48),color);
+        if(Math.random() > .55) sparkleAt(x + (Math.random()-.5)*size*.6, y + (Math.random()-.5)*size*.6, Math.max(4,size*.28), '#fff4df');
+      }
+    });
+  });
+}
+
+function drawStroke(a,b){
+  const erase = mode === 'eraser';
+  if(brushKind === 'classic') drawClassic(a,b,erase);
+  else if(brushKind === 'dotted') drawDotted(a,b,erase);
+  else if(brushKind === 'confetti') drawConfetti(a,b,erase);
+  else drawSparkle(a,b,erase);
+}
+
+function applyTexture(kind){
+  snapshot(); dirty = true;
+  const size=brushSize();
+  withClip(()=>{
+    if(kind === 'stripes'){
+      ctx.strokeStyle = color; ctx.globalAlpha=.85; ctx.lineWidth = Math.max(10,size*.55);
+      for(let x=-230; x<760; x+=48){ ctx.beginPath(); ctx.moveTo(x, 510); ctx.lineTo(x+260, 4); ctx.stroke(); }
+      ctx.globalAlpha=1;
+    }
+    if(kind === 'dots'){
+      ctx.fillStyle = color;
+      for(let y=92; y<450; y+=52){ for(let x=90; x<430; x+=52){ ctx.beginPath(); ctx.arc(x + (Math.random()*10-5), y + (Math.random()*10-5), 9 + Math.random()*7, 0, Math.PI*2); ctx.fill(); } }
+    }
+    if(kind === 'snow'){
+      for(let i=0;i<72;i++){ sparkleAt(82 + Math.random()*348, 88 + Math.random()*378, 7 + Math.random()*14, i % 3 ? '#fffdfa' : color); }
+    }
+    if(kind === 'garland'){
+      ctx.strokeStyle = color; ctx.lineWidth = 5;
+      const rows = [170, 246, 322, 398];
+      rows.forEach((y, idx)=>{
+        ctx.beginPath(); ctx.moveTo(92, y);
+        ctx.bezierCurveTo(170, y+22, 265, y+22, 420, y-8+idx*3); ctx.stroke();
+        for(let x=118; x<418; x+=32){
+          ctx.beginPath(); ctx.fillStyle=['#f1c55e','#0f8b46','#d3171e','#fff4df'][(x/32+idx)%4|0];
+          ctx.arc(x, y + Math.sin((x+y)/45)*12 + 8, 6, 0, Math.PI*2); ctx.fill();
+        }
+      });
+    }
+  });
+}
+
+function drawSticker(type, p){
+  const s = Math.max(34, brushSize()*2.15);
+  withClip(()=>{
+    if(type === 'star') drawStar(p.x,p.y,s*.55, color, '#fff4df');
+    else if(type === 'snowflake') drawSnowflake(p.x,p.y,s*.42,color);
+    else if(type === 'bell') drawBell(p.x,p.y,s*.9);
+    else if(type === 'candy') drawCandy(p.x,p.y,s*.9);
+    else if(type === 'holly') drawHolly(p.x,p.y,s*.9);
+    else if(type === 'bow') drawBow(p.x,p.y,s*.95);
+    else if(type === 'gift') drawGift(p.x,p.y,s*.9);
+    else if(type === 'tree') drawTree(p.x,p.y,s*.95);
+  });
+}
+
+function drawStar(x,y,r,fill,accent){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(-Math.PI/2); ctx.beginPath();
+  for(let i=0;i<10;i++){
+    const radius = i%2===0 ? r : r*.45;
+    const a = i*Math.PI/5;
+    const px = Math.cos(a)*radius, py = Math.sin(a)*radius;
+    i ? ctx.lineTo(px,py) : ctx.moveTo(px,py);
+  }
+  ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = accent; ctx.stroke(); ctx.restore();
+}
+function drawSnowflake(x,y,r,col){
+  ctx.save(); ctx.translate(x,y); ctx.strokeStyle=col==='#ffffff' ? '#dbeefb' : col; ctx.lineWidth=Math.max(2,r*.1); ctx.lineCap='round';
+  for(let i=0;i<6;i++){
+    ctx.rotate(Math.PI/3);
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-r); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,-r*.62); ctx.lineTo(r*.18,-r*.8); ctx.moveTo(0,-r*.62); ctx.lineTo(-r*.18,-r*.8); ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawBell(x,y,s){
+  ctx.save(); ctx.translate(x,y);
+  ctx.fillStyle='#efc14d'; ctx.strokeStyle='#b78c28'; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.moveTo(-s*.26,-s*.06); ctx.quadraticCurveTo(-s*.24,-s*.44,0,-s*.44); ctx.quadraticCurveTo(s*.24,-s*.44,s*.26,-s*.06); ctx.lineTo(s*.30,s*.16); ctx.quadraticCurveTo(0,s*.32,-s*.30,s*.16); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#9a6628'; ctx.beginPath(); ctx.arc(0,s*.17,s*.07,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#f7e8c7'; ctx.beginPath(); ctx.arc(0,-s*.46,s*.08,Math.PI*.2,Math.PI*.8); ctx.stroke();
+  ctx.restore();
+}
+function drawCandy(x,y,s){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(-.45);
+  ctx.lineCap='round'; ctx.strokeStyle='#ffffff'; ctx.lineWidth=s*.24; ctx.beginPath(); ctx.moveTo(-s*.02,s*.24); ctx.lineTo(-s*.02,-s*.12); ctx.stroke();
+  ctx.strokeStyle='#d3171e'; ctx.lineWidth=s*.06;
+  for(let i=0;i<5;i++){ ctx.beginPath(); ctx.moveTo(-s*.13+i*s*.05, s*.18); ctx.lineTo(s*.06+i*s*.05, -s*.02); ctx.stroke(); }
+  ctx.strokeStyle='#ffffff'; ctx.lineWidth=s*.24; ctx.beginPath(); ctx.arc(s*.04,-s*.12,s*.18,Math.PI*.75,Math.PI*1.95); ctx.stroke();
+  ctx.strokeStyle='#d3171e'; ctx.lineWidth=s*.055;
+  for(let i=0;i<4;i++){ ctx.beginPath(); ctx.arc(s*.04,-s*.12,s*.09+i*s*.025,Math.PI*.84,Math.PI*1.55); ctx.stroke(); }
+  ctx.restore();
+}
+function drawHolly(x,y,s){
+  ctx.save(); ctx.translate(x,y);
+  leaf(-s*.14,0,-.6,s*.38); leaf(s*.14,0,.6,s*.38);
+  ctx.fillStyle='#d3171e'; [-.08,0,.08].forEach((off,i)=>{ ctx.beginPath(); ctx.arc(off*s,s*.06 - (i===1? s*.08:0), s*.09, 0, Math.PI*2); ctx.fill(); });
+  ctx.restore();
+}
+function leaf(x,y,rot,size){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.fillStyle='#0f8b46'; ctx.strokeStyle='#075c2f'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(0,-size*.08); ctx.bezierCurveTo(size*.18,-size*.42,size*.45,-size*.42,size*.52,0); ctx.bezierCurveTo(size*.45,size*.42,size*.18,size*.42,0,size*.08); ctx.bezierCurveTo(-size*.18,size*.42,-size*.45,size*.42,-size*.52,0); ctx.bezierCurveTo(-size*.45,-size*.42,-size*.18,-size*.42,0,-size*.08); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+}
+function drawBow(x,y,s){
+  ctx.save(); ctx.translate(x,y); ctx.fillStyle='#d3171e'; ctx.strokeStyle='#910510'; ctx.lineWidth=2.3;
+  ctx.beginPath(); ctx.ellipse(-s*.18,0,s*.22,s*.14,-.4,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(s*.18,0,s*.22,s*.14,.4,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#f5c45c'; ctx.beginPath(); ctx.roundRect?.(-s*.07,-s*.08,s*.14,s*.16,5); if(!ctx.roundRect){ roundRect(-s*.07,-s*.08,s*.14,s*.16,5); } ctx.fill();
+  ctx.fillStyle='#b20a17'; ctx.beginPath(); ctx.moveTo(-s*.06,s*.08); ctx.lineTo(-s*.18,s*.34); ctx.lineTo(-s*.01,s*.20); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(s*.06,s*.08); ctx.lineTo(s*.18,s*.34); ctx.lineTo(s*.01,s*.20); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function drawGift(x,y,s){
+  ctx.save(); ctx.translate(x,y);
+  ctx.fillStyle='#ffffff'; ctx.strokeStyle='#ccdfdf'; ctx.lineWidth=2.3; roundRect(-s*.26,-s*.2,s*.52,s*.42,8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#d3171e'; ctx.fillRect(-s*.04,-s*.2,s*.08,s*.42); ctx.fillRect(-s*.26,-s*.03,s*.52,s*.08);
+  ctx.beginPath(); ctx.moveTo(0,-s*.2); ctx.bezierCurveTo(-s*.03,-s*.34,-s*.18,-s*.34,-s*.16,-s*.22); ctx.bezierCurveTo(-s*.15,-s*.1,-s*.03,-s*.1,0,-s*.18); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(0,-s*.2); ctx.bezierCurveTo(s*.03,-s*.34,s*.18,-s*.34,s*.16,-s*.22); ctx.bezierCurveTo(s*.15,-s*.1,s*.03,-s*.1,0,-s*.18); ctx.fill();
+  ctx.restore();
+}
+function drawTree(x,y,s){
+  ctx.save(); ctx.translate(x,y);
+  ctx.fillStyle='#0f8b46'; ctx.strokeStyle='#075c2f'; ctx.lineWidth=2.2;
+  [[0,-s*.32,s*.18],[0,-s*.12,s*.26],[0,s*.08,s*.34]].forEach(([cx,cy,w])=>{
+    ctx.beginPath(); ctx.moveTo(cx,cy-s*.1); ctx.lineTo(cx+w, cy+s*.12); ctx.lineTo(cx-w, cy+s*.12); ctx.closePath(); ctx.fill(); ctx.stroke();
+  });
+  ctx.fillStyle='#825534'; ctx.fillRect(-s*.05,s*.18,s*.1,s*.18);
+  drawStar(0,-s*.41,s*.09,'#f1c55e','#fff4df');
+  ctx.restore();
+}
+
+c.addEventListener('pointerdown',e=>{
+  if(drawing || e.button !== 0) return;
+  e.preventDefault();
+  const p = point(e);
+  if(!insideBall(p)) return;
+  if(mode === 'sticker' && activeSticker){
+    snapshot(); drawSticker(activeSticker,p); dirty = true; return;
+  }
+  snapshot(); drawing = true; dirty = true; last = p; c.setPointerCapture(e.pointerId); drawStroke(last,last);
+});
+c.addEventListener('pointermove',e=>{ if(!drawing) return; const p = point(e); drawStroke(last,p); last=p; });
+['pointerup','pointercancel','lostpointercapture'].forEach(evt=> c.addEventListener(evt,()=>{ drawing=false; last=null; }));
+
+$('#width').oninput = e => $('#widthLabel').textContent = e.target.value;
+$('#brush').onclick = ()=> setMode('brush');
+$('#eraser').onclick = ()=> { activeSticker = null; setMode('eraser'); };
+$('#undo').onclick = ()=>{
+  const h = history.pop();
+  if(h){ ctx.putImageData(h.image,0,0); base = h.base; dirty = h.dirty; activeSticker = h.activeSticker; brushKind = h.brushKind || brushKind; }
+  document.querySelectorAll('.sticker-btn').forEach(btn => btn.classList.toggle('is-active', btn.dataset.id === activeSticker));
+};
+$('#clear').onclick = ()=>{ history=[]; reset(); dirty=false; activeSticker=null; $('#status').textContent=''; document.querySelectorAll('.sticker-btn').forEach(btn => btn.classList.remove('is-active')); };
+$('#clearDecor').onclick = ()=>{ snapshot(); reset(); dirty=false; };
+$('#cancelSticker').onclick = ()=>{ activeSticker=null; setMode('brush'); document.querySelectorAll('.sticker-btn').forEach(btn => btn.classList.remove('is-active')); };
+$('#fill').onclick = ()=>{
+  snapshot();
+  ornamentPath();
+  const g = ctx.createRadialGradient(196,185,22,256,282,260);
+  g.addColorStop(0, shadeColor(color, 38));
+  g.addColorStop(.63, color);
+  g.addColorStop(1, shadeColor(color, -22));
+  ctx.fillStyle = g;
+  ctx.fill();
+  base = color;
+  // highlight overlay
+  ctx.save(); ornamentPath(); ctx.clip(); ctx.fillStyle='rgba(255,255,255,.28)'; ctx.beginPath(); ctx.ellipse(182,190,75,118,.25,0,Math.PI*2); ctx.fill(); ctx.restore();
+  dirty = true;
+};
+
+function exportImage(){
+  for(const size of [512,384,256,192]){
+    const t = document.createElement('canvas'); t.width=t.height=size;
+    t.getContext('2d').drawImage(c,0,0,size,size);
+    const data = t.toDataURL('image/png');
+    if(data.length <= 400000) return data;
+  }
+  throw Error('El dibujo es demasiado pesado. Simplifícalo e intenta otra vez.');
+}
+
+$('#send').onclick = async()=>{
+  const s = $('#status');
+  if(!dirty){ s.textContent = 'Personaliza tu decoración antes de enviarla.'; return; }
+  $('#send').disabled = true; s.textContent = 'Enviando tu decoración…';
+  try{
+    const image = exportImage();
+    await auth.authStateReady();
+    if(!auth.currentUser) await signInAnonymously(auth);
+    await addDoc(collection(db,'bolas'), {
+      image,
+      status:'pending',
+      createdAt: serverTimestamp(),
+      approvedAt: null
+    });
+    s.textContent = '¡Listo! Tu decoración quedó pendiente de aprobación.';
+    history=[]; reset(); dirty=false; activeSticker=null; document.querySelectorAll('.sticker-btn').forEach(btn => btn.classList.remove('is-active'));
+  }catch(e){
+    console.error(e);
+    s.textContent = 'No pudimos enviarla. Revisa tu conexión e intenta nuevamente. (' + (e.code || e.message) + ')';
+  }finally{
+    $('#send').disabled = false;
+  }
+};
+
+reset();
+</script>
+</body>
+</html>

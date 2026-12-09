@@ -1,17 +1,81 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Árbol de Navidad | DOOH 4K</title><style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#092a24}body{font-family:system-ui,sans-serif}#stage{position:absolute;width:3840px;height:2160px;left:50%;top:50%;transform-origin:center;background:radial-gradient(ellipse at 70% 45%,#205b43 0%,#103e32 45%,#082922 90%);color:#fff4d9;overflow:hidden}#tree{position:absolute;inset:0;width:100%;height:100%}.copy{position:absolute;left:195px;top:440px;width:1200px}.eyebrow{font-size:60px;letter-spacing:12px;text-transform:uppercase;font-weight:700;color:#edc87b}.copy h1{font-size:180px;line-height:.98;margin:45px 0;letter-spacing:-8px}.copy p{font-size:72px;line-height:1.25;max-width:1100px;margin:40px 0}.qr-row{display:flex;gap:45px;align-items:center;margin-top:65px}.qr{width:300px;height:300px;padding:18px;background:#fff;border-radius:20px;object-fit:contain}.qr-placeholder{display:grid;place-items:center;background:#fff4d9;color:#173f33;font-size:36px;text-align:center;padding:30px}.qr-copy{font-size:52px;font-weight:650;max-width:560px;overflow-wrap:anywhere}.count{position:absolute;bottom:145px;left:200px;color:#edc87b;font-size:46px;font-weight:650}#ornaments{position:absolute;inset:0;pointer-events:none}.ball{position:absolute;width:190px;height:190px;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 9px 12px #00180b90);animation:arrive .85s cubic-bezier(.18,.9,.35,1.25) both}@keyframes arrive{from{opacity:0;transform:translate(-50%,-65%) scale(.45)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}[hidden]{display:none!important}.foot{position:absolute;right:130px;bottom:85px;font-size:36px;color:#d8c69e;letter-spacing:4px}
-</style></head><body><div id="stage"><svg id="tree" viewBox="0 0 3840 2160" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="pine" x1="0" x2="1"><stop stop-color="#1d6243"/><stop offset=".5" stop-color="#367c4d"/><stop offset="1" stop-color="#154f38"/></linearGradient><linearGradient id="gold" x2=".7" y2="1"><stop stop-color="#fff4bd"/><stop offset="1" stop-color="#c88c39"/></linearGradient></defs><g id="stars" fill="#ffdf9c"></g><ellipse cx="2570" cy="2010" rx="1100" ry="70" fill="#092b22" opacity=".65"/><rect x="2460" y="1750" width="220" height="240" rx="35" fill="#825534"/><g fill="url(#pine)" stroke="#154b35" stroke-width="12" stroke-linejoin="round"><path d="M2570 740 Q2200 1350 1520 1860 Q2020 2020 2570 1860 Q3120 2020 3620 1860 Q2940 1350 2570 740Z"/><path d="M2570 510 Q2270 1000 1740 1530 Q2150 1670 2570 1510 Q2990 1670 3400 1530 Q2870 1000 2570 510Z"/><path d="M2570 320 Q2340 780 1950 1190 Q2240 1310 2570 1160 Q2900 1310 3190 1190 Q2800 780 2570 320Z"/><path d="M2570 190 Q2400 530 2130 870 Q2350 960 2570 840 Q2790 960 3010 870 Q2740 530 2570 190Z"/></g><g fill="none" stroke="#e5c77c" stroke-width="9" opacity=".72" stroke-linecap="round"><path d="M2290 640 Q2520 880 2850 760"/><path d="M2080 1060 Q2520 1360 3070 1160"/><path d="M1840 1440 Q2510 1750 3300 1550"/></g><path fill="url(#gold)" d="M2570 86l39 113 120 2-96 73 35 114-98-69-98 69 35-114-96-73 120-2z"/></svg><div class="copy"><div class="eyebrow">Navidad entre todos</div><h1>El árbol lo<br>creamos<br>entre todos.</h1><p>Decora tu bola de Navidad y haz parte de esta historia.</p><div class="qr-row"><img id="qr" class="qr" src="qr.png" alt="Código QR para participar" hidden><div id="qr-placeholder" class="qr qr-placeholder">Espacio para QR</div><div class="qr-copy">Escanea y crea tu propia decoración.</div></div></div><div id="ornaments"></div><div class="count" id="count">Sé parte de nuestro árbol.</div><div class="foot">NAVIDAD INTERACTIVA</div></div><script type="module">
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Árbol de Navidad | DOOH 4K</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#86000b}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#stage{position:absolute;width:3840px;height:2160px;left:50%;top:50%;transform-origin:center;overflow:hidden;background:#b70011}
+#video-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+#ornaments{position:absolute;inset:0;pointer-events:none;z-index:2}
+.ball{position:absolute;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 10px 18px rgba(0,0,0,.28));animation:arrive .75s cubic-bezier(.18,.88,.34,1.22) both, floaty 4.2s ease-in-out infinite}
+@keyframes arrive{from{opacity:0;transform:translate(-50%,-64%) scale(.42)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes floaty{0%,100%{margin-top:0}50%{margin-top:-8px}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="video-bg" autoplay muted loop playsinline>
+    <source src="fondo.mp4" type="video/mp4">
+  </video>
+  <div id="ornaments"></div>
+</div>
+<script type="module">
 import { db } from './firebase-config.js';
 import { collection, query, where, onSnapshot } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
-// Native design canvas: 3840x2160. Uniform contain scale on other resolutions.
-const stage=document.querySelector('#stage'),layer=document.querySelector('#ornaments'),count=document.querySelector('#count');function fit(){stage.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/3840,innerHeight/2160)})`}addEventListener('resize',fit);fit();const qr=document.querySelector('#qr'),placeholder=document.querySelector('#qr-placeholder');qr.onload=()=>{qr.hidden=false;placeholder.hidden=true};if(qr.complete&&qr.naturalWidth){qr.hidden=false;placeholder.hidden=true}
-let seed=81;function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}const stars=document.querySelector('#stars');for(let i=0;i<100;i++){const s=document.createElementNS('http://www.w3.org/2000/svg','circle');s.setAttribute('cx',rand()*3840);s.setAttribute('cy',rand()*2160);s.setAttribute('r',2+rand()*7);s.setAttribute('opacity',.12+rand()*.42);stars.append(s)}
-// 37 distinct positions, ordered from the top of the tree to the bottom.
-const rows=[[470,2,175],[690,3,195],[900,4,205],[1110,5,215],[1320,6,220],[1530,8,205],[1740,9,218]];const slots=rows.flatMap(([y,n,gap])=>Array.from({length:n},(_,i)=>[2570+(i-(n-1)/2)*gap,y+((i%2)*24-12)]));const capacity=slots.length;let items=[],page=0;const elements=new Map();
-function render(){const pages=Math.max(1,Math.ceil(items.length/capacity));page=Math.min(page,pages-1);const visible=items.slice(page*capacity,(page+1)*capacity);const keep=new Set(visible.map(x=>x.id));for(const [id,el] of elements){if(!keep.has(id)){el.remove();elements.delete(id)}}visible.forEach((x,i)=>{let img=elements.get(x.id);if(!img){img=document.createElement('img');img.className='ball';img.alt='';img.src=x.image;img.onerror=()=>{img.remove();elements.delete(x.id)};elements.set(x.id,img);layer.append(img)}img.style.left=slots[i][0]+'px';img.style.top=slots[i][1]+'px'});count.textContent=items.length===0?'Sé parte de nuestro árbol.':items.length===1?'1 decoración compartida':`${items.length} decoraciones compartidas`;}
-let started=false;
+const stage=document.querySelector('#stage');
+const layer=document.querySelector('#ornaments');
+function fit(){ stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth/3840, innerHeight/2160)})`; }
+addEventListener('resize', fit); fit();
+
+
+const slots=[
+  {x:2585,y:560,s:112},{x:2800,y:610,s:116},
+  {x:2438,y:720,s:120},{x:2670,y:760,s:122},{x:2900,y:810,s:124},
+  {x:2310,y:885,s:126},{x:2550,y:930,s:128},{x:2780,y:975,s:128},{x:3015,y:1020,s:130},
+  {x:2215,y:1065,s:132},{x:2455,y:1110,s:134},{x:2690,y:1150,s:134},{x:2928,y:1194,s:134},
+  {x:2140,y:1275,s:138},{x:2382,y:1318,s:140},{x:2625,y:1365,s:140},{x:2865,y:1410,s:140},{x:3110,y:1455,s:140},
+  {x:2090,y:1495,s:144},{x:2332,y:1538,s:146},{x:2570,y:1582,s:146},{x:2810,y:1628,s:146},{x:3052,y:1672,s:146},
+  {x:2110,y:1730,s:150},{x:2355,y:1768,s:152},{x:2595,y:1810,s:152},{x:2838,y:1854,s:152},{x:3078,y:1896,s:152}
+];
+const capacity=slots.length;
+let items=[]; let page=0; const elements=new Map(); let started=false;
+
+function render(){
+  const pages=Math.max(1, Math.ceil(items.length/capacity));
+  page=Math.min(page,pages-1);
+  const visible=items.slice(page*capacity,(page+1)*capacity);
+  const keep=new Set(visible.map(x=>x.id));
+  for(const [id,el] of elements){ if(!keep.has(id)){ el.remove(); elements.delete(id); } }
+  visible.forEach((x,i)=>{
+    let img=elements.get(x.id);
+    if(!img){
+      img=document.createElement('img'); img.className='ball'; img.alt=''; img.src=x.image;
+      img.onerror=()=>{ img.remove(); elements.delete(x.id); };
+      elements.set(x.id,img); layer.append(img);
+    }
+    const slot=slots[i];
+    img.style.width=slot.s+'px'; img.style.height=slot.s+'px';
+    img.style.left=slot.x+'px'; img.style.top=slot.y+'px';
+    img.style.animationDelay=((i%6)*.08)+'s';
+  });
+}
+
 const approvedQuery=query(collection(db,'bolas'),where('status','==','approved'));
-function subscribe(){onSnapshot(approvedQuery,snap=>{const old=new Set(items.map(x=>x.id));const next=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.approvedAt?.toMillis()||0)-(b.approvedAt?.toMillis()||0)||a.id.localeCompare(b.id));if(started&&next.some(x=>!old.has(x.id)))page=Math.max(0,Math.ceil(next.length/capacity)-1);items=next;started=true;render()},e=>{console.error('Firebase:',e);setTimeout(subscribe,15000)})}
-subscribe();setInterval(()=>{const pages=Math.ceil(items.length/capacity);if(pages>1){page=(page+1)%pages;render()}},25000);
-</script></body></html>
+function subscribe(){
+  onSnapshot(approvedQuery, snap=>{
+    const old=new Set(items.map(x=>x.id));
+    const next=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.approvedAt?.toMillis?.()||0)-(b.approvedAt?.toMillis?.()||0)||a.id.localeCompare(b.id));
+    if(started && next.some(x=>!old.has(x.id))) page=Math.max(0, Math.ceil(next.length/capacity)-1);
+    items=next; started=true; render();
+  }, e=>{ console.error('Firebase:',e); setTimeout(subscribe,15000); });
+}
+subscribe();
+setInterval(()=>{ const pages=Math.ceil(items.length/capacity); if(pages>1){ page=(page+1)%pages; render(); } }, 24000);
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == 'S8EMNMbjQyeIghlrQm2ggr17Q9W2';
+    }
+    match /bolas/{id} {
+      allow read: if isAdmin() || resource.data.status == 'approved';
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasAll(['image','status','createdAt','approvedAt'])
+        && request.resource.data.keys().hasOnly(['image','status','createdAt','approvedAt'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.approvedAt == null
+        && request.resource.data.image is string
+        && request.resource.data.image.size() <= 400000
+        && request.resource.data.image.matches('data:image/png;base64,iVBORw0KGgo[A-Za-z0-9+/=]+');
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','approvedAt'])
+        && request.resource.data.status in ['pending','approved','rejected']
+        && ((request.resource.data.status == 'approved' && request.resource.data.approvedAt == request.time)
+          || (request.resource.data.status != 'approved' && request.resource.data.approvedAt == null));
+      allow delete: if isAdmin();
+    }
+  }
+}
