@@ -2,18 +2,18 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Árbol de Navidad | DOOH 4K</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Árbol de Navidad | Santa Fe</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#86000b}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#86000b}
 body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-#stage{position:absolute;width:3840px;height:2160px;left:50%;top:50%;transform-origin:center;overflow:hidden;background:#b70011}
-#video-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+#stage{position:absolute;width:3840px;height:2160px;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#b70011}
+#video-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:0}
 #ornaments{position:absolute;inset:0;pointer-events:none;z-index:2}
-.ball{position:absolute;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 10px 18px rgba(0,0,0,.28));animation:arrive .75s cubic-bezier(.18,.88,.34,1.22) both, floaty 4.2s ease-in-out infinite}
+.ball{position:absolute;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 8px 12px rgba(0,0,0,.28));animation:arrive .75s cubic-bezier(.18,.88,.34,1.22) both, floaty 4.2s ease-in-out infinite}
 @keyframes arrive{from{opacity:0;transform:translate(-50%,-64%) scale(.42)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-@keyframes floaty{0%,100%{margin-top:0}50%{margin-top:-8px}}
+@keyframes floaty{0%,100%{margin-top:0}50%{margin-top:-5px}}
 </style>
 </head>
 <body>
@@ -21,26 +21,88 @@ body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
   <video id="video-bg" autoplay muted loop playsinline>
     <source src="fondo.mp4" type="video/mp4">
   </video>
-  <div id="ornaments"></div>
+  <div id="ornaments" aria-hidden="true"></div>
 </div>
+<script>
+// Lienzo fijo de produccion. Modo llenar: escala X/Y independiente.
+// El video y las decoraciones comparten exactamente la misma transformacion.
+(function(){
+  const WIDTH=3840, HEIGHT=2160;
+  const stage=document.getElementById('stage');
+  const video=document.getElementById('video-bg');
+  function fit(){
+    const w=window.innerWidth || document.documentElement.clientWidth || WIDTH;
+    const h=window.innerHeight || document.documentElement.clientHeight || HEIGHT;
+    stage.style.transform='scale('+w/WIDTH+','+h/HEIGHT+')';
+  }
+  window.addEventListener('resize',fit);
+  window.addEventListener('orientationchange',fit);
+  document.addEventListener('fullscreenchange',fit);
+  fit();
+  video.muted=true;
+  video.defaultMuted=true;
+  function resume(){ if(!document.hidden && video.paused){const playback=video.play(); if(playback) playback.catch(()=>{});} }
+  document.addEventListener('visibilitychange',resume);
+  video.addEventListener('canplay',resume);
+  resume();
+})();
+</script>
 <script type="module">
-import { db } from './firebase-config.js';
+import { db } from '../../firebase-config.js';
 import { collection, query, where, onSnapshot } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 
-const stage=document.querySelector('#stage');
 const layer=document.querySelector('#ornaments');
-function fit(){ stage.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth/3840, innerHeight/2160)})`; }
-addEventListener('resize', fit); fit();
 
 
+// Posiciones para Santa Fe, debajo de la decoracion fija.
 const slots=[
-  {x:2585,y:560,s:112},{x:2800,y:610,s:116},
-  {x:2438,y:720,s:120},{x:2670,y:760,s:122},{x:2900,y:810,s:124},
-  {x:2310,y:885,s:126},{x:2550,y:930,s:128},{x:2780,y:975,s:128},{x:3015,y:1020,s:130},
-  {x:2215,y:1065,s:132},{x:2455,y:1110,s:134},{x:2690,y:1150,s:134},{x:2928,y:1194,s:134},
-  {x:2140,y:1275,s:138},{x:2382,y:1318,s:140},{x:2625,y:1365,s:140},{x:2865,y:1410,s:140},{x:3110,y:1455,s:140},
-  {x:2090,y:1495,s:144},{x:2332,y:1538,s:146},{x:2570,y:1582,s:146},{x:2810,y:1628,s:146},{x:3052,y:1672,s:146},
-  {x:2110,y:1730,s:150},{x:2355,y:1768,s:152},{x:2595,y:1810,s:152},{x:2838,y:1854,s:152},{x:3078,y:1896,s:152}
+  {"x":2711,"y":489,"s":100},
+  {"x":2608,"y":614,"s":100},
+  {"x":2794,"y":614,"s":100},
+  {"x":2536,"y":733,"s":105},
+  {"x":2746,"y":742,"s":105},
+  {"x":2899,"y":736,"s":105},
+  {"x":2440,"y":866,"s":107},
+  {"x":2794,"y":875,"s":107},
+  {"x":2957,"y":864,"s":107},
+  {"x":2468,"y":1006,"s":109},
+  {"x":2753,"y":1026,"s":109},
+  {"x":2888,"y":1003,"s":109},
+  {"x":3051,"y":1006,"s":109},
+  {"x":2331,"y":1145,"s":112},
+  {"x":2492,"y":1152,"s":112},
+  {"x":2655,"y":1150,"s":112},
+  {"x":2818,"y":1152,"s":112},
+  {"x":2981,"y":1150,"s":112},
+  {"x":3120,"y":1164,"s":112},
+  {"x":2387,"y":1292,"s":114},
+  {"x":2550,"y":1292,"s":114},
+  {"x":2713,"y":1292,"s":114},
+  {"x":2876,"y":1287,"s":114},
+  {"x":3039,"y":1292,"s":114},
+  {"x":2259,"y":1471,"s":114},
+  {"x":2433,"y":1455,"s":114},
+  {"x":2608,"y":1455,"s":114},
+  {"x":2746,"y":1492,"s":114},
+  {"x":3076,"y":1478,"s":114},
+  {"x":3200,"y":1501,"s":114},
+  {"x":2222,"y":1604,"s":116},
+  {"x":2443,"y":1615,"s":116},
+  {"x":2606,"y":1618,"s":116},
+  {"x":2771,"y":1639,"s":116},
+  {"x":3109,"y":1629,"s":116},
+  {"x":2496,"y":1767,"s":116},
+  {"x":2666,"y":1776,"s":116},
+  {"x":2836,"y":1804,"s":116},
+  {"x":3009,"y":1806,"s":116},
+  {"x":3179,"y":1799,"s":116},
+  {"x":2180,"y":1934,"s":116},
+  {"x":2347,"y":1990,"s":116},
+  {"x":2496,"y":1944,"s":116},
+  {"x":2666,"y":1932,"s":116},
+  {"x":2836,"y":1948,"s":116},
+  {"x":3004,"y":1937,"s":116},
+  {"x":3167,"y":1932,"s":116}
 ];
 const capacity=slots.length;
 let items=[]; let page=0; const elements=new Map(); let started=false;
