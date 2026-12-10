@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Árbol de Navidad | Jardín Plaza Dintel</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#86000b}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#stage{position:absolute;width:2304px;height:768px;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#b70011}
+#video-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:0}
+#ornaments{position:absolute;inset:0;pointer-events:none;z-index:2}
+.ball{position:absolute;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 5px rgba(0,0,0,.28));animation:arrive .75s cubic-bezier(.18,.88,.34,1.22) both, floaty 4.2s ease-in-out infinite}
+@keyframes arrive{from{opacity:0;transform:translate(-50%,-64%) scale(.42)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes floaty{0%,100%{margin-top:0}50%{margin-top:-2px}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="video-bg" autoplay muted loop playsinline>
+    <source src="fondo.mp4" type="video/mp4">
+  </video>
+  <div id="ornaments" aria-hidden="true"></div>
+</div>
+<script>
+// Lienzo fijo de produccion. Modo llenar: escala X/Y independiente.
+// El video y las decoraciones comparten exactamente la misma transformacion.
+(function(){
+  const WIDTH=2304, HEIGHT=768;
+  const stage=document.getElementById('stage');
+  const video=document.getElementById('video-bg');
+  function fit(){
+    const w=window.innerWidth || document.documentElement.clientWidth || WIDTH;
+    const h=window.innerHeight || document.documentElement.clientHeight || HEIGHT;
+    stage.style.transform='scale('+w/WIDTH+','+h/HEIGHT+')';
+  }
+  window.addEventListener('resize',fit);
+  window.addEventListener('orientationchange',fit);
+  document.addEventListener('fullscreenchange',fit);
+  fit();
+  video.muted=true;
+  video.defaultMuted=true;
+  function resume(){ if(!document.hidden && video.paused){const playback=video.play(); if(playback) playback.catch(()=>{});} }
+  document.addEventListener('visibilitychange',resume);
+  video.addEventListener('canplay',resume);
+  resume();
+})();
+</script>
+<script type="module">
+import { db } from '../../firebase-config.js';
+import { collection, query, where, onSnapshot } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+const layer=document.querySelector('#ornaments');
+
+
+// Posiciones para Jardin Plaza Dintel, debajo de la decoracion fija.
+const slots=[
+  {x:1263,y:225,s:44},{x:1218,y:280,s:45},{x:1310,y:280,s:45},{x:1185,y:339,s:46},{x:1264,y:339,s:46},
+  {x:1346,y:339,s:46},{x:1138,y:402,s:48},{x:1299,y:402,s:48},{x:1383,y:402,s:48},{x:1128,y:465,s:51},
+  {x:1305,y:465,s:51},{x:1401,y:465,s:51},{x:1104,y:526,s:52},{x:1185,y:526,s:52},{x:1266,y:526,s:52},
+  {x:1347,y:526,s:52},{x:1428,y:526,s:52},{x:1098,y:591,s:54},{x:1180,y:591,s:54},{x:1263,y:591,s:54},
+  {x:1346,y:591,s:54},{x:1428,y:591,s:54},{x:1098,y:654,s:56},{x:1178,y:654,s:56},{x:1258,y:654,s:56},
+  {x:1416,y:654,s:56},{x:1050,y:722,s:57},{x:1132,y:722,s:57},{x:1215,y:722,s:57},{x:1287,y:722,s:57},
+  {x:1450,y:722,s:57}
+];
+const capacity=slots.length;
+let items=[]; let page=0; const elements=new Map(); let started=false;
+
+function render(){
+  const pages=Math.max(1, Math.ceil(items.length/capacity));
+  page=Math.min(page,pages-1);
+  const visible=items.slice(page*capacity,(page+1)*capacity);
+  const keep=new Set(visible.map(x=>x.id));
+  for(const [id,el] of elements){ if(!keep.has(id)){ el.remove(); elements.delete(id); } }
+  visible.forEach((x,i)=>{
+    let img=elements.get(x.id);
+    if(!img){
+      img=document.createElement('img'); img.className='ball'; img.alt=''; img.src=x.image;
+      img.onerror=()=>{ img.remove(); elements.delete(x.id); };
+      elements.set(x.id,img); layer.append(img);
+    }
+    const slot=slots[i];
+    img.style.width=slot.s+'px'; img.style.height=slot.s+'px';
+    img.style.left=slot.x+'px'; img.style.top=slot.y+'px';
+    img.style.animationDelay=((i%6)*.08)+'s';
+  });
+}
+
+const approvedQuery=query(collection(db,'bolas'),where('status','==','approved'));
+function subscribe(){
+  onSnapshot(approvedQuery, snap=>{
+    const old=new Set(items.map(x=>x.id));
+    const next=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.approvedAt?.toMillis?.()||0)-(b.approvedAt?.toMillis?.()||0)||a.id.localeCompare(b.id));
+    if(started && next.some(x=>!old.has(x.id))) page=Math.max(0, Math.ceil(next.length/capacity)-1);
+    items=next; started=true; render();
+  }, e=>{ console.error('Firebase:',e); setTimeout(subscribe,15000); });
+}
+subscribe();
+setInterval(()=>{ const pages=Math.ceil(items.length/capacity); if(pages>1){ page=(page+1)%pages; render(); } }, 24000);
+</script>
+</body>
+</html>

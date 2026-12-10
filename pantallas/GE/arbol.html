@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Árbol de Navidad | Gran Estación</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#86000b}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#stage{position:absolute;width:1793px;height:2051px;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#b70011}
+#video-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:0}
+#ornaments{position:absolute;inset:0;pointer-events:none;z-index:2}
+.ball{position:absolute;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 10px 18px rgba(0,0,0,.28));animation:arrive .75s cubic-bezier(.18,.88,.34,1.22) both, floaty 4.2s ease-in-out infinite}
+@keyframes arrive{from{opacity:0;transform:translate(-50%,-64%) scale(.42)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes floaty{0%,100%{margin-top:0}50%{margin-top:-8px}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="video-bg" autoplay muted loop playsinline>
+    <source src="fondo.mp4" type="video/mp4">
+  </video>
+  <div id="ornaments" aria-hidden="true"></div>
+</div>
+<script>
+// Lienzo fijo de produccion. Modo llenar: escala X/Y independiente.
+// El video y las decoraciones comparten exactamente la misma transformacion.
+(function(){
+  const WIDTH=1793, HEIGHT=2051;
+  const stage=document.getElementById('stage');
+  const video=document.getElementById('video-bg');
+  function fit(){
+    const w=window.innerWidth || document.documentElement.clientWidth || WIDTH;
+    const h=window.innerHeight || document.documentElement.clientHeight || HEIGHT;
+    stage.style.transform='scale('+w/WIDTH+','+h/HEIGHT+')';
+  }
+  window.addEventListener('resize',fit);
+  window.addEventListener('orientationchange',fit);
+  document.addEventListener('fullscreenchange',fit);
+  fit();
+  video.muted=true;
+  video.defaultMuted=true;
+  function resume(){ if(!document.hidden && video.paused){const playback=video.play(); if(playback) playback.catch(()=>{});} }
+  document.addEventListener('visibilitychange',resume);
+  video.addEventListener('canplay',resume);
+  resume();
+})();
+</script>
+<script type="module">
+import { db } from '../../firebase-config.js';
+import { collection, query, where, onSnapshot } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+const layer=document.querySelector('#ornaments');
+
+
+// 32 posiciones para Gran Estacion, debajo de la decoracion fija.
+const slots=[
+  {x:900,y:1102,s:69},{x:845,y:1202,s:72},{x:954,y:1202,s:72},{x:759,y:1305,s:75},
+  {x:983,y:1307,s:75},{x:743,y:1398,s:75},{x:970,y:1399,s:75},{x:696,y:1479,s:78},
+  {x:809,y:1476,s:78},{x:920,y:1490,s:78},{x:1042,y:1484,s:78},{x:746,y:1577,s:81},
+  {x:861,y:1579,s:81},{x:976,y:1576,s:81},{x:1097,y:1577,s:81},{x:668,y:1666,s:84},
+  {x:792,y:1681,s:84},{x:900,y:1679,s:84},{x:1134,y:1682,s:84},{x:767,y:1779,s:84},
+  {x:884,y:1784,s:84},{x:1123,y:1788,s:84},{x:571,y:1846,s:88},{x:796,y:1877,s:88},
+  {x:917,y:1884,s:88},{x:1033,y:1862,s:88},{x:1156,y:1877,s:88},{x:629,y:1959,s:88},
+  {x:751,y:1970,s:88},{x:873,y:1978,s:88},{x:995,y:1962,s:88},{x:1120,y:1973,s:88}
+];
+const capacity=slots.length;
+let items=[]; let page=0; const elements=new Map(); let started=false;
+
+function render(){
+  const pages=Math.max(1, Math.ceil(items.length/capacity));
+  page=Math.min(page,pages-1);
+  const visible=items.slice(page*capacity,(page+1)*capacity);
+  const keep=new Set(visible.map(x=>x.id));
+  for(const [id,el] of elements){ if(!keep.has(id)){ el.remove(); elements.delete(id); } }
+  visible.forEach((x,i)=>{
+    let img=elements.get(x.id);
+    if(!img){
+      img=document.createElement('img'); img.className='ball'; img.alt=''; img.src=x.image;
+      img.onerror=()=>{ img.remove(); elements.delete(x.id); };
+      elements.set(x.id,img); layer.append(img);
+    }
+    const slot=slots[i];
+    img.style.width=slot.s+'px'; img.style.height=slot.s+'px';
+    img.style.left=slot.x+'px'; img.style.top=slot.y+'px';
+    img.style.animationDelay=((i%6)*.08)+'s';
+  });
+}
+
+const approvedQuery=query(collection(db,'bolas'),where('status','==','approved'));
+function subscribe(){
+  onSnapshot(approvedQuery, snap=>{
+    const old=new Set(items.map(x=>x.id));
+    const next=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.approvedAt?.toMillis?.()||0)-(b.approvedAt?.toMillis?.()||0)||a.id.localeCompare(b.id));
+    if(started && next.some(x=>!old.has(x.id))) page=Math.max(0, Math.ceil(next.length/capacity)-1);
+    items=next; started=true; render();
+  }, e=>{ console.error('Firebase:',e); setTimeout(subscribe,15000); });
+}
+subscribe();
+setInterval(()=>{ const pages=Math.ceil(items.length/capacity); if(pages>1){ page=(page+1)%pages; render(); } }, 24000);
+</script>
+</body>
+</html>
