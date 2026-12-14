@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Árbol de Navidad | San Antonio B</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#86000b}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#stage{position:absolute;width:1360px;height:960px;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#b70011}
+#video-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:0}
+#ornaments{position:absolute;inset:0;pointer-events:none;z-index:2}
+.ball{position:absolute;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 5px rgba(0,0,0,.28));animation:arrive .75s cubic-bezier(.18,.88,.34,1.22) both, floaty 4.2s ease-in-out infinite}
+@keyframes arrive{from{opacity:0;transform:translate(-50%,-64%) scale(.42)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes floaty{0%,100%{margin-top:0}50%{margin-top:-2px}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="video-bg" autoplay muted loop playsinline>
+    <source src="fondo.mp4" type="video/mp4">
+  </video>
+  <div id="ornaments" aria-hidden="true"></div>
+</div>
+<script>
+// Lienzo fijo de produccion. Modo llenar: escala X/Y independiente.
+// El video y las decoraciones comparten exactamente la misma transformacion.
+(function(){
+  const WIDTH=1360, HEIGHT=960;
+  const stage=document.getElementById('stage');
+  const video=document.getElementById('video-bg');
+  function fit(){
+    const w=window.innerWidth || document.documentElement.clientWidth || WIDTH;
+    const h=window.innerHeight || document.documentElement.clientHeight || HEIGHT;
+    stage.style.transform='scale('+w/WIDTH+','+h/HEIGHT+')';
+  }
+  window.addEventListener('resize',fit);
+  window.addEventListener('orientationchange',fit);
+  document.addEventListener('fullscreenchange',fit);
+  fit();
+  video.muted=true;
+  video.defaultMuted=true;
+  function resume(){ if(!document.hidden && video.paused){const playback=video.play(); if(playback) playback.catch(()=>{});} }
+  document.addEventListener('visibilitychange',resume);
+  video.addEventListener('canplay',resume);
+  resume();
+})();
+</script>
+<script type="module">
+import { db } from '../../firebase-config.js';
+import { collection, query, where, onSnapshot } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+
+const layer=document.querySelector('#ornaments');
+
+
+// Posiciones para San Antonio B, debajo de la decoracion fija.
+const slots=[
+  {x:1000,y:220,s:40},
+  {x:955,y:280,s:42},
+  {x:1030,y:280,s:42},
+  {x:1030,y:340,s:42},
+  {x:1090,y:340,s:42},
+  {x:900,y:400,s:44},
+  {x:1060,y:400,s:44},
+  {x:1110,y:400,s:44},
+  {x:850,y:460,s:44},
+  {x:910,y:460,s:44},
+  {x:1010,y:460,s:44},
+  {x:1070,y:460,s:44},
+  {x:1130,y:460,s:44},
+  {x:850,y:520,s:46},
+  {x:910,y:520,s:46},
+  {x:970,y:520,s:46},
+  {x:1030,y:520,s:46},
+  {x:1090,y:520,s:46},
+  {x:1150,y:520,s:46},
+  {x:850,y:580,s:46},
+  {x:910,y:580,s:46},
+  {x:970,y:580,s:46},
+  {x:1030,y:580,s:46},
+  {x:1090,y:580,s:46},
+  {x:1150,y:580,s:46},
+  {x:820,y:640,s:48},
+  {x:880,y:640,s:48},
+  {x:940,y:640,s:48},
+  {x:1000,y:640,s:48},
+  {x:1170,y:640,s:48},
+  {x:890,y:700,s:48},
+  {x:950,y:700,s:48},
+  {x:1010,y:700,s:48},
+  {x:1180,y:700,s:48},
+  {x:900,y:760,s:48},
+  {x:960,y:760,s:48},
+  {x:1020,y:760,s:48},
+  {x:1080,y:760,s:48},
+  {x:1140,y:760,s:48},
+  {x:1200,y:760,s:48},
+  {x:910,y:820,s:48},
+  {x:970,y:820,s:48},
+  {x:1030,y:820,s:48},
+  {x:1090,y:820,s:48},
+  {x:1150,y:820,s:48},
+  {x:1210,y:820,s:48},
+  {x:790,y:880,s:46},
+  {x:850,y:880,s:46},
+  {x:910,y:880,s:46},
+  {x:970,y:880,s:46},
+  {x:1090,y:880,s:46},
+  {x:1150,y:880,s:46}
+];
+const capacity=slots.length;
+let items=[]; let page=0; const elements=new Map(); let started=false;
+
+function render(){
+  const pages=Math.max(1, Math.ceil(items.length/capacity));
+  page=Math.min(page,pages-1);
+  const visible=items.slice(page*capacity,(page+1)*capacity);
+  const keep=new Set(visible.map(x=>x.id));
+  for(const [id,el] of elements){ if(!keep.has(id)){ el.remove(); elements.delete(id); } }
+  visible.forEach((x,i)=>{
+    let img=elements.get(x.id);
+    if(!img){
+      img=document.createElement('img'); img.className='ball'; img.alt=''; img.src=x.image;
+      img.onerror=()=>{ img.remove(); elements.delete(x.id); };
+      elements.set(x.id,img); layer.append(img);
+    }
+    const slot=slots[i];
+    img.style.width=slot.s+'px'; img.style.height=slot.s+'px';
+    img.style.left=slot.x+'px'; img.style.top=slot.y+'px';
+    img.style.animationDelay=((i%6)*.08)+'s';
+  });
+}
+
+const approvedQuery=query(collection(db,'bolas'),where('status','==','approved'));
+function subscribe(){
+  onSnapshot(approvedQuery, snap=>{
+    const old=new Set(items.map(x=>x.id));
+    const next=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.approvedAt?.toMillis?.()||0)-(b.approvedAt?.toMillis?.()||0)||a.id.localeCompare(b.id));
+    if(started && next.some(x=>!old.has(x.id))) page=Math.max(0, Math.ceil(next.length/capacity)-1);
+    items=next; started=true; render();
+  }, e=>{ console.error('Firebase:',e); setTimeout(subscribe,15000); });
+}
+subscribe();
+setInterval(()=>{ const pages=Math.ceil(items.length/capacity); if(pages>1){ page=(page+1)%pages; render(); } }, 24000);
+</script>
+</body>
+</html>
